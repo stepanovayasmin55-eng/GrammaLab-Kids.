@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЛингвоПлатформа ULTRA 🤖</title>
+    <style>
+        :root { --p: #6c63ff; --ai: #00f2fe; --bg: #f0f2f5; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; color: #333; }
+        .header { background: var(--p); width: 100%; padding: 15px 0; color: white; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .container { width: 95%; max-width: 600px; margin: 20px auto; padding-bottom: 40px; }
+        .screen { display: none; animation: fadeIn 0.3s ease; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Интерфейс Редактора ИИ */
+        .ai-zone { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 15px; border-radius: 20px; margin-bottom: 20px; font-size: 13px; cursor: pointer; text-align: left; box-shadow: 0 4px 10px rgba(102, 126, 234, 0.4); }
+        .ai-zone b { display: block; margin-bottom: 5px; font-size: 15px; color: var(--ai); }
+        
+        textarea, input { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 12px; box-sizing: border-box; margin-bottom: 10px; font-size: 14px; outline: none; }
+        textarea:focus { border-color: var(--p); }
+
+        .btn { background: var(--p); color: white; border: none; padding: 12px; border-radius: 12px; font-weight: bold; cursor: pointer; width: 100%; margin: 5px 0; transition: 0.2s; }
+        .btn-m { background: white; color: var(--p); border: 2px solid var(--p); font-size: 13px; }
+        .btn-m:hover { background: var(--p); color: white; }
+
+        /* Игровые стили */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .card { background: white; border: 2px solid #eee; padding: 15px; border-radius: 15px; text-align: center; cursor: pointer; transition: 0.2s; font-size: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .card.sel { border-color: var(--p); background: #f0f0ff; transform: scale(0.98); }
+        .card.ok { background: #d1fae5; border-color: #10b981; color: #065f46; }
+        .card.err { background: #fee2e2; border-color: #ef4444; }
+        
+        /* Дополнительные режимы */
+        .ana-input-text { font-size: 26px; letter-spacing: 4px; font-weight: bold; color: var(--p); margin: 20px 0; background: #fff; padding: 10px; border-radius: 10px; }
+        .box-hidden { background: #333 !important; color: #333 !important; }
+        .flash-card { background: white; height: 180px; display: flex; align-items: center; justify-content: center; border-radius: 20px; font-size: 24px; font-weight: bold; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.1); border: 3px solid var(--p); }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1 style="margin:0; font-size: 20px;">ЛингвоПлатформа 🤖 [Project 2026]</h1>
+</div>
+
+<div class="container">
+    
+    <div id="scr-main" class="screen active">
+        <div class="ai-zone" onclick="copyP()">
+            <b>🤖 ИИ-Редактор (Раздел 4.3)</b>
+            Нажми здесь, чтобы скопировать команду. Вставь её в чат с ИИ, напиши тему, и он создаст уровень за тебя!
+            <div id="p-text" style="display:none">"Составь список слов для игры по теме [ТВОЯ ТЕМА]. Формат: слово - значение (или категория). Сделай 10 строк. Пиши только список, без лишних слов."</div>
+        </div>
+
+        <input type="text" id="g-t" placeholder="Название игры (напр: Падежи)">
+        <textarea id="g-d" rows="5" placeholder="лес - сущ&#10;вода - сущ&#10;бежать - глагол"></textarea>
+        <button class="btn" onclick="saveG()">💾 Сохранить в библиотеку</button>
+        
+        <div id="lib" style="margin-top: 20px; text-align: left;"></div>
+    </div>
+
+    <div id="scr-modes" class="screen">
+        <h2 id="cur-t" style="color: var(--p);">Заголовок</h2>
+        <div class="grid">
+            <button class="btn btn-m" onclick="play('match')">🔗 Сопоставить</button>
+            <button class="btn btn-m" onclick="play('quiz')">❓ Викторина</button>
+            <button class="btn btn-m" onclick="play('ana')">🔠 Анаграмма</button>
+            <button class="btn btn-m" onclick="play('sort')">📂 Сортировка</button>
+            <button class="btn btn-m" onclick="play('order')">📏 Порядок</button>
+            <button class="btn btn-m" onclick="play('flash')">🗂️ Флеш-карты</button>
+            <button class="btn btn-m" onclick="play('finish')">✍️ Закончи фразу</button>
+            <button class="btn btn-m" onclick="play('field')">🎁 Открой поле</button>
+        </div>
+        <button class="btn" style="background:#888; margin-top:20px;" onclick="goHome()">🏠 Назад в меню</button>
+    </div>
+
+    <div id="scr-play" class="screen">
+        <div id="game-content"></div>
+        <button class="btn" style="background:#888; margin-top:20px;" onclick="showModes()">🔙 К выбору режимов</button>
+    </div>
+
+</div>
+
+<script>
+let games = JSON.parse(localStorage.getItem('ultra_lingvo_v4')) || [];
+let curIdx = null;
+
+function goHome() { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById('scr-main').classList.add('active'); renderLib(); }
+function showModes() { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById('scr-modes').classList.add('active'); }
+
+function renderLib() {
+    const l = document.getElementById('lib'); l.innerHTML = '<h3>Мои игры:</h3>';
+    if(games.length === 0) l.innerHTML += '<p style="color:#888">Тут пока пусто...</p>';
+    games.forEach((g, i) => {
+        const d = document.createElement('div'); d.style = "background:white; padding:15px; border-radius:15px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; box-shadow: 0 2px 5px rgba(0,0,0,0.05)";
+        d.innerHTML = `<b>${g.title}</b> <div><button class="btn" style="width:auto; margin:0; padding:5px 10px;" onclick="openG(${i})">Играть</button> <button class="btn" style="width:auto; margin:0; padding:5px 10px; background:#ff4757;" onclick="delG(${i})">🗑️</button></div>`;
+        l.appendChild(d);
+    });
+}
+
+function saveG() {
+    const t = document.getElementById('g-t').value; const d = document.getElementById('g-d').value;
+    if(!t || !d) return alert("Заполни данные!");
+    games.push({title: t, data: d}); localStorage.setItem('ultra_lingvo_v4', JSON.stringify(games)); renderLib();
+    document.getElementById('g-t').value = ''; document.getElementById('g-d').value = '';
+}
+
+function delG(i) { if(confirm("Удалить?")) { games.splice(i,1); localStorage.setItem('ultra_lingvo_v4', JSON.stringify(games)); renderLib(); } }
+
+function openG(i) { curIdx = i; document.getElementById('cur-t').innerText = games[i].title; showModes(); }
+
+function play(m) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('scr-play').classList.add('active');
+    const data = games[curIdx].data.trim().split('\n').map(l => l.split('-').map(s => s.trim()));
+    const box = document.getElementById('game-content'); box.innerHTML = '';
+
+    if(m === 'match') {
+        box.innerHTML = '<div class="grid"></div>'; const g = box.querySelector('.grid');
+        let sel = null; let words = data.flat().sort(() => Math.random() - 0.5);
+        words.forEach(w => {
+            const c = document.createElement('div'); c.className = 'card'; c.innerText = w;
+            c.onclick = () => {
+                if(c.classList.contains('ok') || c === sel) return;
+                c.classList.add('sel');
+                if(!sel) sel = c;
+                else {
+                    if(data.some(p => p.includes(sel.innerText) && p.includes(c.innerText))) {
+                        sel.classList.replace('sel', 'ok'); c.classList.replace('sel', 'ok'); sel = null;
+                    } else { setTimeout(() => { sel.classList.remove('sel'); c.classList.remove('sel'); sel = null; }, 400); }
+                }
+            };
+            g.appendChild(c);
+        });
+    }
+
+    if(m === 'ana') {
+        let idx = 0;
+        const show = () => {
+            const word = data[idx][0]; const shuffled = word.split('').sort(() => Math.random() - 0.5).join('');
+            box.innerHTML = `<h4>Собери слово (${idx+1}/${data.length}):</h4><div class="ana-input-text">${shuffled}</div><input id="ans" placeholder="Пиши ответ здесь...">`;
+            const inp = box.querySelector('#ans'); inp.focus();
+            inp.oninput = () => { if(inp.value.toLowerCase() === word.toLowerCase()){ alert("Верно!"); idx++; if(idx < data.length) show(); else { alert("Ты молодец! Всё пройдено."); goHome(); } }};
+        };
+        show();
+    }
+
+    if(m === 'flash') {
+        let i = 0;
+        const show = () => {
+            box.innerHTML = `<h4>Карточка ${i+1}/${data.length}</h4><div class="flash-card" id="fc">${data[i][0]}</div><p>Нажми, чтобы перевернуть</p>`;
+            const c = document.getElementById('fc');
+            c.onclick = () => { c.innerText = (c.innerText === data[i][0]) ? data[i][1] : data[i][0]; c.style.background = "#f0f0ff"; };
+            const b = document.createElement('button'); b.className="btn"; b.innerText="Следующая";
+            b.onclick = () => { i++; if(i < data.length) show(); else goHome(); };
+            box.appendChild(b);
+        };
+        show();
+    }
+
+    if(m === 'quiz') {
+        let i = 0;
+        const show = () => {
+            box.innerHTML = `<h4>Что подходит к: <b>${data[i][1]}</b>?</h4><div class="grid"></div>`;
+            const opts = [data[i][0], ...data.filter((_,idx)=>idx!==i).slice(0,3).map(p=>p[0])].sort(()=>Math.random()-0.5);
+            opts.forEach(opt => {
+                const c = document.createElement('div'); c.className = 'card'; c.innerText = opt;
+                c.onclick = () => { if(opt === data[i][0]){ alert("Правильно!"); i++; if(i < data.length) show(); else goHome(); } else { c.classList.add('err'); setTimeout(()=>c.classList.remove('err'), 500); } };
+                box.querySelector('.grid').appendChild(c);
+            });
+        };
+        show();
+    }
+
+    if(m === 'field') {
+        box.innerHTML = '<h4>Нажми на плитку, чтобы узнать ответ:</h4><div class="grid"></div>';
+        data.forEach(p => {
+            const c = document.createElement('div'); c.className = 'card box-hidden'; c.innerText = p[0];
+            c.onclick = () => { c.classList.remove('box-hidden'); c.innerHTML = `<b>${p[0]}</b><br><small>${p[1]}</small>`; };
+            box.querySelector('.grid').appendChild(c);
+        });
+    }
+}
+
+function copyP() { 
+    const txt = document.getElementById('p-text').innerText;
+    navigator.clipboard.writeText(txt).then(() => alert("Промпт скопирован! Теперь вставь его в Gemini или ChatGPT."));
+}
+renderLib();
+</script>
+</body>
+</html>
